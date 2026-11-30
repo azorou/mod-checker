@@ -158,6 +158,51 @@ function renderResults(){
   }).join('');
 }
 
+/* ---- .jar-Dateien per SHA-1-Hash zuordnen ---- */
+async function sha1(file){
+  const buf=await crypto.subtle.digest('SHA-1',await file.arrayBuffer());
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function handleJars(files){
+  const box=$('#ocrStatus'),bar=$('#ocrBar'),txt=$('#ocrText');
+  box.hidden=false;bar.value=0;
+  try{
+    const byHash={};
+    for(let i=0;i<files.length;i++){
+      txt.textContent=`Berechne Hash ${i+1}/${files.length} …`;
+      byHash[await sha1(files[i])]=files[i];
+      bar.value=Math.round((i+1)/files.length*50);
+    }
+    txt.textContent='Frage Modrinth ab …';
+    const res=await fetch(API+'/version_files',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({hashes:Object.keys(byHash),algorithm:'sha1'})
+    });
+    if(!res.ok)throw new Error('Modrinth-API: HTTP '+res.status);
+    const found=await res.json();                       // { hash: versionObjekt }
+    const ids=[...new Set(Object.values(found).map(v=>v.project_id))];
+    let projects=[];
+    if(ids.length)projects=await api('/projects?ids='+encodeURIComponent(JSON.stringify(ids)))||[];
+    const slugById=Object.fromEntries(projects.map(p=>[p.id,p.slug]));
+    const unknown=[];
+    for(const [h,f] of Object.entries(byHash)){
+      const slug=found[h]&&slugById[found[h].project_id];
+      if(slug)addEntries(slug); else unknown.push(f.name);
+    }
+    unknown.forEach(n=>addEntries(n));                  // Fallback: Dateiname
+    bar.value=100;
+    txt.textContent=`${files.length-unknown.length} von ${files.length} Dateien auf Modrinth erkannt.`+
+      (unknown.length?` Nicht erkannt (Namensschätzung): ${unknown.join(', ')}`:'');
+  }catch(e){txt.textContent=e.message}
+}
+function handleFiles(files){
+  const jars=files.filter(f=>/\.jar$/i.test(f.name));
+  const imgs=files.filter(f=>f.type.startsWith('image/'));
+  if(jars.length)handleJars(jars);
+  if(imgs.length)handleImages(imgs);
+}
+
 /* ---- OCR-Anbindung ---- */
 async function handleImages(files){
   const box=$('#ocrStatus');box.hidden=false;
