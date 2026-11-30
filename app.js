@@ -228,10 +228,10 @@ $('#fix').addEventListener('click',e=>{const b=e.target.closest('[data-fix]');if
 const drop=$('#drop'),file=$('#file');
 drop.onclick=()=>file.click();
 drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();file.click()}};
-file.onchange=()=>{handleImages([...file.files]);file.value=''};
+file.onchange=()=>{handleFiles([...file.files]);file.value=''};
 ['dragover','dragenter'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
 ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
-drop.addEventListener('drop',e=>handleImages([...e.dataTransfer.files]));
+drop.addEventListener('drop',e=>handleFiles([...e.dataTransfer.files]));
 document.addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])];if(f.length)handleImages(f)});
 
 loadVersions();renderList();
