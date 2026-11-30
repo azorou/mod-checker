@@ -39,10 +39,10 @@
   <div class="row">
     <button id="btnParse" class="btn">Liste übernehmen</button>
   </div>
-  <div id="drop" class="drop" tabindex="0" role="button" aria-label="Screenshot hochladen, hier ablegen oder mit Strg+V einfügen">
-    <p>Screenshot hier ablegen, anklicken oder mit <kbd>Strg</kbd>+<kbd>V</kbd> einfügen</p>
-    <p class="hint">Texterkennung läuft lokal in deinem Browser (Tesseract.js), nichts wird hochgeladen.</p>
-    <input type="file" id="file" accept="image/*" multiple hidden>
+    <div id="drop" class="drop" tabindex="0" role="button" aria-label="Screenshots oder .jar-Dateien hochladen, hier ablegen oder mit Strg+V einfügen">
+    <p><strong>.jar-Dateien</strong> aus deinem <code>mods</code>-Ordner oder <strong>Screenshots</strong> hier ablegen oder anklicken</p>
+    <p class="hint">Alles wird lokal verarbeitet. Bei .jar-Dateien wird nur ein Hash an Modrinth gesendet. Mehrfachauswahl im Dateidialog mit <kbd>Strg</kbd>+<kbd>A</kbd>.</p>
+    <input type="file" id="file" accept="image/*,.jar" multiple hidden>
   </div>
   <div id="ocrStatus" class="status" role="status" aria-live="polite" hidden>
     <progress id="ocrBar" max="100" value="0"></progress> <span id="ocrText"></span>
