@@ -9,15 +9,19 @@
 <body>
 <header class="top">
   <h1>Mod-Update-Check</h1>
-  <p>Prüfe, für welche neueren Minecraft-Versionen deine Mods auf Modrinth schon verfügbar sind.</p>
+  <p>Prüfe, für welche neueren Minecraft-Versionen deine Mods und Resourcepacks auf Modrinth verfügbar sind.</p>
 </header>
 <main>
+<div class="tabs" role="tablist" aria-label="Typ">
+  <button class="tab" role="tab" data-mode="mod" aria-selected="true">Mods</button>
+  <button class="tab" role="tab" data-mode="resourcepack" aria-selected="false">Resourcepacks</button>
+</div>
 <section class="panel" aria-labelledby="h-cfg">
   <h2 id="h-cfg">1. Konfiguration</h2>
   <div class="grid">
     <label>Aktuelle Minecraft-Version
       <select id="mcVersion"><option>Lade Versionen …</option></select></label>
-    <label>Mod-Loader
+    <label id="loaderWrap">Mod-Loader
       <select id="loader">
         <option value="fabric">Fabric</option>
         <option value="forge">Forge</option>
@@ -33,16 +37,14 @@
 </section>
 
 <section class="panel" aria-labelledby="h-in">
-  <h2 id="h-in">2. Mod-Liste eingeben</h2>
-  <label for="txt">Namen, Slugs, Modrinth-URLs oder .jar-Dateinamen (eine pro Zeile oder kommagetrennt)</label>
-  <textarea id="txt" rows="6" placeholder="sodium&#10;lithium-fabric-0.14.3+mc1.21.4.jar&#10;https://modrinth.com/mod/iris"></textarea>
-  <div class="row">
-    <button id="btnParse" class="btn">Liste übernehmen</button>
-  </div>
-    <div id="drop" class="drop" tabindex="0" role="button" aria-label="Screenshots oder .jar-Dateien hochladen, hier ablegen oder mit Strg+V einfügen">
-    <p><strong>.jar-Dateien</strong> aus deinem <code>mods</code>-Ordner oder <strong>Screenshots</strong> hier ablegen oder anklicken</p>
-    <p class="hint">Alles wird lokal verarbeitet. Bei .jar-Dateien wird nur ein Hash an Modrinth gesendet. Mehrfachauswahl im Dateidialog mit <kbd>Strg</kbd>+<kbd>A</kbd>.</p>
-    <input type="file" id="file" accept="image/*,.jar" multiple hidden>
+  <h2 id="h-in">2. Eingabe</h2>
+  <label for="txt">Namen, Slugs, Modrinth-URLs oder Dateinamen (eine pro Zeile oder kommagetrennt)</label>
+  <textarea id="txt" rows="5"></textarea>
+  <div class="row"><button id="btnParse" class="btn">Liste übernehmen</button></div>
+  <div id="drop" class="drop" tabindex="0" role="button" aria-label="Dateien oder Screenshots hochladen">
+    <p id="dropText"></p>
+    <p class="hint">Alles wird lokal verarbeitet. Bei Dateien wird nur ein Hash an Modrinth gesendet (exakte Erkennung). Mehrfachauswahl mit <kbd>Strg</kbd>+<kbd>A</kbd>. Screenshots auch mit <kbd>Strg</kbd>+<kbd>V</kbd>.</p>
+    <input type="file" id="file" accept="image/*,.jar,.zip,.disabled" multiple hidden>
   </div>
   <div id="ocrStatus" class="status" role="status" aria-live="polite" hidden>
     <progress id="ocrBar" max="100" value="0"></progress> <span id="ocrText"></span>
@@ -52,7 +54,7 @@
 <section class="panel" aria-labelledby="h-list">
   <h2 id="h-list">3. Liste prüfen und korrigieren</h2>
   <ul id="list" class="list"></ul>
-  <p id="listEmpty" class="hint">Noch keine Mods in der Liste.</p>
+  <p id="listEmpty" class="hint">Noch keine Einträge.</p>
   <div class="row">
     <button id="btnAdd" class="btn ghost">Eintrag hinzufügen</button>
     <button id="btnClear" class="btn ghost">Liste leeren</button>
@@ -65,18 +67,23 @@
 
 <section id="out" hidden aria-labelledby="h-out">
   <h2 id="h-out">Ergebnis</h2>
-  <ul class="legend" aria-label="Legende">
-    <li><span class="badge release">Release</span></li>
-    <li><span class="badge beta">Beta</span></li>
-    <li><span class="badge alpha">Alpha</span></li>
-    <li><span class="badge none">Nicht verfügbar</span></li>
-  </ul>
+  <div id="summary" class="summary" role="status"></div>
+  <div class="row">
+    <ul class="legend" aria-label="Legende">
+      <li><span class="badge release">Release</span></li>
+      <li><span class="badge beta">Beta</span></li>
+      <li><span class="badge alpha">Alpha</span></li>
+      <li><span class="badge none">Nicht verfügbar</span></li>
+    </ul>
+    <button id="btnSort" class="btn ghost" style="margin-left:auto"></button>
+  </div>
   <div id="fix"></div>
   <div id="results"></div>
 </section>
 </main>
 <footer>Nicht offiziell mit Modrinth oder Mojang verbunden. Daten: api.modrinth.com</footer>
 <script src="ocr.js"></script>
+<script src="zip.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
