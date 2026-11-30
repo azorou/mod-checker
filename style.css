@@ -54,3 +54,10 @@ summary strong{font-size:1.1rem;margin-right:auto}
 .err{color:var(--alpha)}
 footer{max-width:860px;margin:0 auto;padding:1rem;color:var(--mut);font-size:.8rem}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.tabs{display:flex;gap:.4rem;margin-bottom:1rem}
+.tab{flex:1;padding:.7rem;background:var(--panel);color:var(--mut);border:2px solid var(--line);font:inherit;font-weight:600;cursor:pointer;border-radius:0}
+.tab[aria-selected=true]{background:var(--accent);color:#10200a;border-color:var(--accent)}
+.tag{font-size:.75rem;padding:0 .4rem;border:1px solid var(--release);color:var(--release);align-self:center;white-space:nowrap}
+.summary{padding:.8rem 1rem;margin-bottom:1rem;background:var(--panel2);border-left:6px solid var(--accent)}
+.fix small{color:var(--mut)}
+[hidden]{display:none!important}
